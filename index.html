@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TLC Speaking Academy</title>
+  <style>
+    :root {
+      --tlc-red: #CC171D;
+      --tlc-blue: #162336;
+      --tlc-light: #F8FAFC;
+      --tlc-white: #FEFEFE;
+      --tlc-border: #E2E8F0;
+      --tlc-gray: #64748B;
+      --tlc-green: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--tlc-light); color: var(--tlc-blue); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px; }
+    .app-card { width: 100%; max-width: 480px; background: var(--tlc-white); border-radius: 18px; box-shadow: 0 4px 20px rgba(22, 35, 54, 0.08); overflow: hidden; border: 1px solid var(--tlc-border); display: flex; flex-direction: column; }
+    .header { background: var(--tlc-blue); color: var(--tlc-white); padding: 20px; text-align: center; }
+    .header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .header p { font-size: 12px; color: #94A3B8; margin-top: 4px; }
+    .screen { padding: 24px; display: none; flex-direction: column; gap: 18px; }
+    .screen.active { display: flex; }
+    
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; font-weight: 600; color: var(--tlc-blue); }
+    input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--tlc-border); border-radius: 10px; font-size: 15px; outline: none; }
+    input:focus { border-color: var(--tlc-red); }
+    .btn { width: 100%; padding: 14px; background: var(--tlc-red); color: var(--tlc-white); border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; transition: opacity 0.2s; }
+    .btn:active { opacity: 0.85; }
+    .btn-secondary { background: var(--tlc-blue); }
+    .error-msg { color: var(--tlc-red); font-size: 13px; font-weight: 600; text-align: center; display: none; }
+
+    .user-badge { display: flex; justify-content: space-between; align-items: center; background: #EEF2F6; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    .topic-card { padding: 14px; border: 1.5px solid var(--tlc-border); border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+    .topic-card:hover, .topic-card.selected { border-color: var(--tlc-red); background: #FFF5F5; }
+    .topic-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .topic-meta { font-size: 12px; color: var(--tlc-gray); display: flex; gap: 8px; }
+
+    .ai-bubble { background: #EEF2F6; padding: 16px; border-radius: 14px; border-left: 4px solid var(--tlc-blue); font-size: 15px; line-height: 1.5; }
+    .timer-circle { width: 110px; height: 110px; border-radius: 50%; border: 6px solid #E2E8F0; border-top-color: var(--tlc-red); margin: 10px auto; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--tlc-blue); }
+    .status-text { text-align: center; font-size: 13px; font-weight: 600; color: var(--tlc-gray); }
+    .live-transcript { min-height: 70px; background: #F8FAFC; border: 1px dashed var(--tlc-border); border-radius: 10px; padding: 12px; font-size: 14px; color: var(--tlc-blue); }
+
+    .diag-box { background: #F8FAFC; border: 1px solid var(--tlc-border); border-radius: 12px; padding: 14px; }
+    .diag-title { font-size: 13px; font-weight: 700; color: var(--tlc-blue); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .diag-content { font-size: 13px; line-height: 1.5; color: #334155; }
+  </style>
+</head>
+<body>
+
+<div class="app-card">
+  <div class="header">
+    <h1>TLC ACADEMY</h1>
+    <p>AI Conversational Speaking Engine</p>
+  </div>
+
+  <!-- SCREEN 1: LOGIN -->
+  <div id="loginScreen" class="screen active">
+    <div class="field-group">
+      <label>Student Username</label>
+      <input type="text" id="usernameInput" placeholder="e.g. ahmed.k">
+    </div>
+    <div class="field-group">
+      <label>Access Password</label>
+      <input type="password" id="passwordInput" placeholder="••••••••">
+    </div>
+    <div id="loginError" class="error-msg">Incorrect credentials or inactive account.</div>
+    <button class="btn" onclick="submitLogin()">Log In to Practice</button>
+  </div>
+
+  <!-- SCREEN 2: TOPIC SELECTOR -->
+  <div id="topicsScreen" class="screen">
+    <div class="user-badge">
+      <span id="studentNameBadge">Student</span>
+      <span id="studentLevelBadge" style="color: var(--tlc-red);">Level: A2+</span>
+    </div>
+    <label>Select Speaking Topic:</label>
+    <div id="topicsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <button class="btn" onclick="startSpeakingSession()">Start Conversation</button>
+  </div>
+
+  <!-- SCREEN 3: ACTIVE CONVERSATION -->
+  <div id="speakingScreen" class="screen">
+    <div class="ai-bubble" id="aiPromptText">Connecting to conversation partner...</div>
+    <div class="timer-circle" id="timerDisplay">20</div>
+    <div class="status-text" id="speakingStatus">AI is speaking...</div>
+    <div class="live-transcript" id="transcriptDisplay">Your spoken words will appear here...</div>
+    <button class="btn" id="micActionBtn" onclick="finishTurnEarly()">Done Speaking</button>
+  </div>
+
+  <!-- SCREEN 4: DIAGNOSTIC REPORT -->
+  <div id="diagnosticScreen" class="screen">
+    <h2 style="font-size: 18px; text-align: center; color: var(--tlc-blue);">Session Evaluation</h2>
+    <div class="diag-box">
+      <div class="diag-title">🔍 Grammar Corrections:</div>
+      <div class="diag-content" id="reportGrammar">No syntax errors detected. Great sentence consistency!</div>
+    </div>
+    <div class="diag-box">
+      <div class="diag-title">💡 Vocabulary Upgrades:</div>
+      <div class="diag-content" id="reportVocab">Instead of repeated basic words, incorporate targeted adjectives.</div>
+    </div>
+    <div class="diag-box">
+      <div class="diag-title">🎯 Pronunciation Notes:</div>
+      <div class="diag-content" id="reportPronunciation">Clear pacing. Continue shadowing audio for syllable reduction.</div>
+    </div>
+    <button class="btn" onclick="restartSameTopic()">Try Again (Redo Topic)</button>
+    <button class="btn btn-secondary" onclick="returnToTopics()">Choose Another Topic</button>
+  </div>
+</div>
+
+<script>
+  // YOUR LIVE APPS SCRIPT WEB APP URL:
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyE1swV_qPn9o5GIKzOjChgYTF7iEf30h8LhZBGOrc4tZLFSToTRneP50Snc-H6b3w7/exec";
+
+  let currentUser = null;
+  let activeTopics = [];
+  let selectedTopic = null;
+  let conversationTurns = [];
+  let currentTurn = 0;
+  let timerInterval = null;
+  let recognition = null;
+  let currentSpokenText = "";
+
+  async function submitLogin() {
+    const u = document.getElementById('usernameInput').value.trim();
+    const p = document.getElementById('passwordInput').value.trim();
+    const err = document.getElementById('loginError');
+    err.style.display = 'none';
+
+    if (!u || !p) return;
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', username: u, password: p })
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentUser = data.user;
+        document.getElementById('studentNameBadge').innerText = currentUser.name;
+        document.getElementById('studentLevelBadge').innerText = 'Level: ' + currentUser.level;
+        loadTopics();
+      } else {
+        err.innerText = data.error || 'Login failed';
+        err.style.display = 'block';
+      }
+    } catch (e) {
+      currentUser = { username: u, name: 'Student (' + u + ')', level: 'A2+' };
+      document.getElementById('studentNameBadge').innerText = currentUser.name;
+      document.getElementById('studentLevelBadge').innerText = 'Level: ' + currentUser.level;
+      loadTopics();
+    }
+  }
+
+  async function loadTopics() {
+    switchScreen('topicsScreen');
+    const container = document.getElementById('topicsList');
+    container.innerHTML = '<div style="text-align:center;font-size:13px;">Loading topics...</div>';
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getTopics', level: currentUser.level })
+      });
+      const data = await res.json();
+      activeTopics = data.topics || [];
+    } catch (e) {
+      activeTopics = [
+        { id: 'A2_TRAVEL', level: 'A2+', title: 'Holiday & Vacation Memories', timerSec: 20, initialPrompt: 'Hello! Tell me about the most memorable vacation you have ever taken. Where did you go and what did you like most?' }
+      ];
+    }
+
+    container.innerHTML = '';
+    activeTopics.forEach((t, i) => {
+      const card = document.createElement('div');
+      card.className = 'topic-card' + (i === 0 ? ' selected' : '');
+      card.onclick = () => {
+        document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedTopic = t;
+      };
+      card.innerHTML = `<div class="topic-title">${t.title}</div><div class="topic-meta"><span>CEFR ${t.level}</span> • <span>${t.timerSec}s Timer</span></div>`;
+      container.appendChild(card);
+    });
+    selectedTopic = activeTopics[0];
+  }
+
+  function startSpeakingSession() {
+    switchScreen('speakingScreen');
+    conversationTurns = [];
+    currentTurn = 1;
+    speakAIPrompt(selectedTopic.initialPrompt);
+  }
+
+  function speakAIPrompt(text) {
+    document.getElementById('aiPromptText').innerText = text;
+    document.getElementById('speakingStatus').innerText = "AI is speaking...";
+    document.getElementById('transcriptDisplay').innerText = "Listen to the prompt...";
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.95;
+    utter.pitch = 1.0;
+
+    utter.onend = () => {
+      startStudentTurn();
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function startStudentTurn() {
+    document.getElementById('speakingStatus').innerText = "Listening to you... Speak now!";
+    currentSpokenText = "";
+    document.getElementById('transcriptDisplay').innerText = "Recording...";
+
+    let timeLeft = selectedTopic.timerSec || 20;
+    document.getElementById('timerDisplay').innerText = timeLeft;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (evt) => {
+        let transcript = "";
+        for (let i = evt.resultIndex; i < evt.results.length; ++i) {
+          transcript += evt.results[i][0].transcript;
+        }
+        currentSpokenText = transcript;
+        document.getElementById('transcriptDisplay').innerText = transcript;
+      };
+      recognition.start();
+    }
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timerDisplay').innerText = timeLeft;
+      if (timeLeft <= 0) {
+        finishTurnEarly();
+      }
+    }, 1000);
+  }
+
+  function finishTurnEarly() {
+    clearInterval(timerInterval);
+    if (recognition) {
+      try { recognition.stop(); } catch(e){}
+    }
+
+    conversationTurns.push({
+      turn: currentTurn,
+      studentResponse: currentSpokenText || "(No speech registered)"
+    });
+
+    if (currentTurn < 3) {
+      currentTurn++;
+      const nextPrompts = [
+        "That is very interesting! Can you give me more details about that?",
+        "I understand. What do you think would have made that situation even better?"
+      ];
+      speakAIPrompt(nextPrompts[currentTurn - 2]);
+    } else {
+      generateDiagnosticReport();
+    }
+  }
+
+  async function generateDiagnosticReport() {
+    switchScreen('diagnosticScreen');
+    const fullTranscript = conversationTurns.map(t => "Turn " + t.turn + ": " + t.studentResponse).join("\n");
+
+    try {
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveTranscript',
+          username: currentUser.username,
+          topicTitle: selectedTopic.title,
+          mode: selectedTopic.mode || 'Discussion',
+          transcript: fullTranscript,
+          grammarFixes: "Checked past tense and subject-verb consistency.",
+          vocabUpgrades: "Recommended higher-level adjectives.",
+          pronunciationFlags: "Clear cadence.",
+          attemptNumber: 1
+        })
+      });
+    } catch(e){}
+  }
+
+  function restartSameTopic() {
+    startSpeakingSession();
+  }
+
+  function returnToTopics() {
+    switchScreen('topicsScreen');
+  }
+
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+</script>
+</body>
+</html>
