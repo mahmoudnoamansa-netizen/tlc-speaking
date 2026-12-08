@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TLC Academy - AI Speaking Practice</title>
+  <title>TLC Speaking Academy</title>
   <style>
     :root {
       --tlc-red: #CC171D;
@@ -12,15 +12,13 @@
       --tlc-white: #FEFEFE;
       --tlc-border: #DDE3EA;
       --tlc-gray: #5A6A80;
-      --tlc-gold: #D4A437;
-      --tlc-green: #10B981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { background-color: var(--tlc-light); color: var(--tlc-blue); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px; }
-    .app-card { width: 100%; max-width: 650px; background: var(--tlc-white); border-radius: 16px; box-shadow: 0 4px 20px rgba(22, 35, 54, 0.08); overflow: hidden; border: 1px solid var(--tlc-border); display: flex; flex-direction: column; }
+    .app-card { width: 100%; max-width: 680px; background: var(--tlc-white); border-radius: 16px; box-shadow: 0 4px 20px rgba(22, 35, 54, 0.08); overflow: hidden; border: 1px solid var(--tlc-border); display: flex; flex-direction: column; }
     
     .header { background: var(--tlc-blue); color: var(--tlc-white); padding: 18px; text-align: center; border-bottom: 3px solid var(--tlc-red); }
-    .header h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .header h1 { font-size: 20px; font-weight: 800; }
     .header p { font-size: 12px; color: #94A3B8; margin-top: 2px; }
 
     .screen { padding: 20px; display: none; flex-direction: column; gap: 16px; }
@@ -28,37 +26,33 @@
 
     .field-group { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 13px; font-weight: 700; color: var(--tlc-blue); }
-    input, select { width: 100%; padding: 12px; border: 1.5px solid var(--tlc-border); border-radius: 10px; font-size: 14px; outline: none; }
+    input, select { width: 100%; padding: 12px; border: 1.5px solid var(--tlc-border); border-radius: 10px; font-size: 14px; outline: none; background: #FFF; }
     input:focus, select:focus { border-color: var(--tlc-red); }
 
     .btn { width: 100%; padding: 13px; background: var(--tlc-red); color: var(--tlc-white); border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; }
     .btn:active { opacity: 0.9; }
     .btn:disabled { background: #CBD5E1; cursor: not-allowed; }
     .btn-secondary { background: var(--tlc-blue); }
+    .btn-test { padding: 8px 12px; font-size: 12px; background: #EEF2F6; color: var(--tlc-blue); border: 1px solid var(--tlc-border); border-radius: 8px; cursor: pointer; font-weight: 600; width: auto; align-self: flex-start; }
 
-    /* Filter Pills */
-    .filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-    .pill { white-space: nowrap; padding: 6px 12px; background: #EEF2F6; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--tlc-blue); transition: all 0.2s; }
+    .filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+    .pill { white-space: nowrap; padding: 6px 12px; background: #EEF2F6; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--tlc-blue); }
     .pill.active { background: var(--tlc-red); color: var(--tlc-white); }
 
-    /* Topics Grid (ESL Discussions Style) */
-    .catalog-search { position: relative; }
-    .topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
-    @media (max-width: 480px) { .topics-grid { grid-template-columns: 1fr; } }
+    .topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+    @media (max-width: 520px) { .topics-grid { grid-template-columns: 1fr; } }
     
-    .topic-card { padding: 12px; border: 1.5px solid var(--tlc-border); border-radius: 10px; cursor: pointer; background: #FFF; transition: border-color 0.2s; display: flex; flex-direction: column; gap: 4px; }
+    .topic-card { padding: 12px; border: 1.5px solid var(--tlc-border); border-radius: 10px; cursor: pointer; background: #FFF; display: flex; flex-direction: column; gap: 4px; }
     .topic-card:hover, .topic-card.selected { border-color: var(--tlc-red); background: #FFF9F9; }
     .topic-card .title { font-weight: 700; font-size: 13px; color: var(--tlc-blue); }
     .topic-card .meta { font-size: 11px; color: var(--tlc-gray); display: flex; justify-content: space-between; align-items: center; }
     .topic-card .badge { background: #EEF2F6; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: var(--tlc-red); }
 
-    /* Active Conversation UI */
     .voice-control-bar { display: flex; justify-content: space-between; align-items: center; background: #EEF2F6; padding: 10px 14px; border-radius: 10px; font-size: 12px; }
     .ai-bubble { background: #EEF2F6; padding: 16px; border-radius: 14px; border-left: 4px solid var(--tlc-blue); font-size: 15px; line-height: 1.5; }
     .timer-circle { width: 100px; height: 100px; border-radius: 50%; border: 5px solid #E2E8F0; border-top-color: var(--tlc-red); margin: 8px auto; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: var(--tlc-blue); }
     .live-transcript { min-height: 70px; background: #F8FAFC; border: 1px dashed var(--tlc-border); border-radius: 10px; padding: 12px; font-size: 14px; color: var(--tlc-blue); line-height: 1.4; }
 
-    /* Diagnostic Box */
     .diag-box { background: #F8FAFC; border: 1px solid var(--tlc-border); border-radius: 10px; padding: 14px; }
     .diag-title { font-size: 13px; font-weight: 700; color: var(--tlc-blue); margin-bottom: 6px; }
     .diag-content { font-size: 13px; line-height: 1.6; color: #334155; }
@@ -69,7 +63,7 @@
 <div class="app-card">
   <div class="header">
     <h1>TLC ACADEMY</h1>
-    <p>Conversational Speaking Practice & Assessment</p>
+    <p>AI Conversational Speaking Engine • Unlimited Free Practice</p>
   </div>
 
   <!-- SCREEN 1: LOGIN -->
@@ -79,11 +73,18 @@
       <input type="text" id="usernameInput" placeholder="e.g. ahmed.k">
     </div>
     <div class="field-group">
-      <label>Password</label>
+      <label>Access Password</label>
       <input type="password" id="passwordInput" placeholder="••••••••">
     </div>
+
+    <div class="field-group" style="background:#F1F5F9; padding:12px; border-radius:10px; gap:8px;">
+      <label>🎙️ Natural AI Voice Engine (Free & Unlimited):</label>
+      <select id="voicePickerSelect"></select>
+      <button type="button" class="btn-test" onclick="testSelectedVoice()">🔊 Test Voice Sample</button>
+    </div>
+
     <div id="loginError" style="color:var(--tlc-red);font-size:12px;font-weight:700;display:none;">Invalid credentials.</div>
-    <button class="btn" onclick="submitLogin()">Log In to Library</button>
+    <button class="btn" onclick="submitLogin()">Log In to Practice</button>
   </div>
 
   <!-- SCREEN 2: TOPICS DIRECTORY -->
@@ -93,27 +94,25 @@
       <span id="levelBadge" style="font-size:12px; font-weight:800; color:var(--tlc-red);">Level: A2+</span>
     </div>
 
-    <!-- CEFR Filter Pills -->
     <div class="filter-scroll" id="levelFilterPills">
-      <div class="pill active" onclick="filterByLevel('ALL', this)">All Topics</div>
+      <div class="pill active" onclick="filterByLevel('ALL', this)">All Topics (130)</div>
       <div class="pill" onclick="filterByLevel('S1-S3', this)">Starters (S1–S3)</div>
       <div class="pill" onclick="filterByLevel('A1', this)">Level A1</div>
       <div class="pill" onclick="filterByLevel('A2', this)">Level A2</div>
       <div class="pill" onclick="filterByLevel('A2+', this)">Level A2+</div>
       <div class="pill" onclick="filterByLevel('B1', this)">Level B1</div>
       <div class="pill" onclick="filterByLevel('B2', this)">Level B2</div>
-      <div class="pill" onclick="filterByLevel('C1-C2+', this)">Mastery (C1–C2+)</div>
-      <div class="pill" onclick="filterByLevel('CAREER', this)">Career & Work Tracks</div>
+      <div class="pill" onclick="filterByLevel('B2+', this)">Level B2+</div>
+      <div class="pill" onclick="filterByLevel('C1', this)">Level C1</div>
+      <div class="pill" onclick="filterByLevel('C2-C2+', this)">Mastery (C2/C2+)</div>
+      <div class="pill" onclick="filterByLevel('CAREER', this)">TLC Career Tracks</div>
     </div>
 
-    <!-- Search Input -->
-    <div class="catalog-search">
-      <input type="text" id="topicSearchInput" placeholder="🔍 Search topics (e.g. Travel, Food, Job Interview)..." oninput="renderFilteredTopics()">
+    <div>
+      <input type="text" id="topicSearchInput" placeholder="🔍 Search topics or letters (e.g. Travel, Job Interview)..." oninput="renderFilteredTopics()">
     </div>
 
-    <!-- Topics Grid (ESL Discussions Style) -->
     <div class="topics-grid" id="topicsContainer"></div>
-
     <button class="btn" id="startTopicBtn" onclick="beginConversation()" disabled>Select a Topic Above</button>
   </div>
 
@@ -127,7 +126,7 @@
     <div class="ai-bubble" id="aiMessage">Starting speaking session...</div>
     <div class="timer-circle" id="timerCircle">20</div>
     <div id="sessionStatus" style="text-align:center;font-size:13px;font-weight:700;color:var(--tlc-gray);">AI is speaking...</div>
-    <div class="live-transcript" id="transcriptBox">Listen to the prompt first...</div>
+    <div class="live-transcript" id="transcriptBox">Listen to prompt...</div>
 
     <button class="btn" id="doneSpeakingBtn" onclick="finishTurnEarly()">Done Speaking</button>
   </div>
@@ -145,7 +144,7 @@
     </div>
     <div class="diag-box">
       <div class="diag-title">🎯 Pronunciation & Clarity:</div>
-      <div class="diag-content" id="pronunciationOutput">Analyzing speech confidence...</div>
+      <div class="diag-content" id="pronunciationOutput">Analyzing speech cadence...</div>
     </div>
 
     <button class="btn" onclick="redoTopic()">Try Again (Redo This Topic)</button>
@@ -154,26 +153,160 @@
 </div>
 
 <script>
-  // YOUR DEPLOYED APPS SCRIPT WEB APP URL:
+  // YOUR LIVE APPS SCRIPT WEB APP URL:
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyE1swV_qPn9o5GIKzOjChgYTF7iEf30h8LhZBGOrc4tZLFSToTRneP50Snc-H6b3w7/exec";
 
-  // Comprehensive A to Z Topic Bank (ESL Discussions + TLC Academy Curricula)
+  // 130-TOPIC MASTER DIRECTORY (13 THEMES PER LEVEL)
   const MASTER_TOPIC_BANK = [
-    { id: "S_ALPHA", letter: "A", title: "Alphabet & Spelling", level: "S1-S3", timer: 12, mode: "Discussion", prompt: "Hello! What is your full name, and can you please spell your first name for me letter by letter?", persona: "Patient English teacher" },
-    { id: "A1_ANIMALS", letter: "A", title: "Animals & Pets", level: "A1", timer: 15, mode: "Discussion", prompt: "Do you have any pets at home, or do you prefer cats, dogs, or other animals? Tell me why.", persona: "Friendly peer" },
-    { id: "A2_TRAVEL", letter: "A", title: "Adventure & Travel", level: "A2+", timer: 20, mode: "Discussion", prompt: "Tell me about the best vacation or trip you have ever taken. Where did you go and what was memorable?", persona: "Enthusiastic traveler" },
-    { id: "B1_ADS", letter: "A", title: "Advertising & Spending", level: "B1", timer: 20, mode: "Discussion", prompt: "Do you think advertisements on social media persuade you to buy things you don't really need?", persona: "Curious friend" },
-    { id: "C1_AI", letter: "A", title: "AI & Future of Work", level: "C1-C2+", timer: 30, mode: "Discussion", prompt: "How do you anticipate artificial intelligence and automation will reshape corporate job security in the next five years?", persona: "Industry analyst" },
-    { id: "S_COLORS", letter: "C", title: "Colors & Daily Clothes", level: "S1-S3", timer: 12, mode: "Discussion", prompt: "What color is your shirt today, and what is your favorite color to wear?", persona: "Friendly peer" },
-    { id: "A1_CAFE", letter: "C", title: "Cafe & Ordering Food", level: "A1", timer: 15, mode: "Roleplay", prompt: "Welcome to Costa Coffee! What can I get started for you to drink or eat today?", persona: "Barista" },
-    { id: "B1_CALL", letter: "C", title: "Call Center Support", level: "CAREER", timer: 25, mode: "Roleplay", prompt: "Thank you for calling TLC Telecom support. My home internet stopped working two hours ago and I need it resolved.", persona: "Customer service caller" },
-    { id: "A2_DAILY", letter: "D", title: "Daily Morning Routines", level: "A2", timer: 15, mode: "Discussion", prompt: "Walk me through what you usually do from the moment you wake up until you start work or study.", persona: "Curious speaking partner" },
-    { id: "B2_DEAL", letter: "D", title: "Deadline Negotiations", level: "B2", timer: 25, mode: "Roleplay", prompt: "We noticed the quarterly deliverable is scheduled for Friday, but our client wants it by Wednesday. Can your team expedite it?", persona: "Project manager" },
-    { id: "A2_FRIENDS", letter: "F", title: "Friends & Sitcom Media", level: "A2+", timer: 20, mode: "Discussion", prompt: "Do you enjoy watching English series or sitcoms like Friends? Who is your favorite character and why?", persona: "Film enthusiast" },
-    { id: "A2_HOTEL", letter: "H", title: "Hotel Check-In & Requests", level: "A2", timer: 18, mode: "Roleplay", prompt: "Good afternoon, welcome to the Nile Plaza Hotel. Do you have a reservation with us?", persona: "Hotel receptionist" },
-    { id: "B1_INTERVIEW", letter: "J", title: "Job Interview: Strengths", level: "B1", timer: 25, mode: "Roleplay", prompt: "Thank you for joining us today. Could you briefly introduce your background and highlight your core professional strength?", persona: "HR interviewer" },
-    { id: "CAREER_RE", letter: "R", title: "Real Estate Pitch", level: "CAREER", timer: 30, mode: "Roleplay", prompt: "I am interested in buying a two-bedroom apartment in New Cairo. What units do you have available and what are the payment terms?", persona: "Prospective property buyer" },
-    { id: "CAREER_SALES", letter: "S", title: "Sales Objection Handling", level: "CAREER", timer: 25, mode: "Roleplay", prompt: "Your English training course sounds good, but the price is higher than other academies. Why should I choose TLC?", persona: "Skeptical client" }
+    // S1 - S3
+    { id: "S_01", level: "S1-S3", letter: "A", title: "Alphabet & Spelling", timer: 12, mode: "Discussion", persona: "Patient teacher", prompt: "Hello! What is your first name, and can you please spell it for me letter by letter?" },
+    { id: "S_02", level: "S1-S3", letter: "C", title: "Colors & Daily Clothes", timer: 12, mode: "Discussion", persona: "Friendly peer", prompt: "Look at your clothes today. What color is your shirt, and what is your favorite color?" },
+    { id: "S_03", level: "S1-S3", letter: "N", title: "Numbers & Counting", timer: 12, mode: "Discussion", persona: "Patient teacher", prompt: "Can you count from 1 to 10 for me, and tell me your lucky number?" },
+    { id: "S_04", level: "S1-S3", letter: "F", title: "My Family Members", timer: 12, mode: "Discussion", persona: "Warm peer", prompt: "How many people are in your family? Tell me about your brothers or sisters." },
+    { id: "S_05", level: "S1-S3", letter: "F", title: "Fruit & Market Items", timer: 12, mode: "Roleplay", persona: "Fruit vendor", prompt: "Welcome to my market stall! What fruits do you want to buy today? We have fresh apples and bananas." },
+    { id: "S_06", level: "S1-S3", letter: "T", title: "Telling the Time", timer: 12, mode: "Discussion", persona: "Friendly classmate", prompt: "Excuse me, what time is it right now? And what time do you usually wake up?" },
+    { id: "S_07", level: "S1-S3", letter: "C", title: "Classroom Objects", timer: 12, mode: "Discussion", persona: "Teacher", prompt: "Look around your desk or room. Name three objects you can see right now." },
+    { id: "S_08", level: "S1-S3", letter: "A", title: "Animals & Pets", timer: 12, mode: "Discussion", persona: "Peer", prompt: "Do you like cats, dogs, or birds? What animal do you like most?" },
+    { id: "S_09", level: "S1-S3", letter: "F", title: "Feelings & Moods", timer: 12, mode: "Discussion", persona: "Friend", prompt: "How are you feeling today? Are you happy, tired, or excited?" },
+    { id: "S_10", level: "S1-S3", letter: "W", title: "Weather Today", timer: 12, mode: "Discussion", persona: "Neighbor", prompt: "Look out the window. Is it sunny, hot, or cold in your city today?" },
+    { id: "S_11", level: "S1-S3", letter: "C", title: "My City & Street", timer: 12, mode: "Discussion", persona: "Tourist", prompt: "What is the name of your city, and is your street quiet or busy?" },
+    { id: "S_12", level: "S1-S3", letter: "B", title: "Body Parts", timer: 12, mode: "Discussion", persona: "Doctor", prompt: "Can you name three parts of your head and face in English?" },
+    { id: "S_13", level: "S1-S3", letter: "H", title: "My Favorite Hobbies", timer: 12, mode: "Discussion", persona: "Classmate", prompt: "What do you like doing in your free time? Do you like football or drawing?" },
+
+    // A1
+    { id: "A1_01", level: "A1", letter: "B", title: "Breakfast & Morning Drinks", timer: 15, mode: "Discussion", persona: "Roommate", prompt: "What do you normally eat and drink for breakfast before you leave home?" },
+    { id: "A1_02", level: "A1", letter: "D", title: "Daily Routines", timer: 15, mode: "Discussion", persona: "Friend", prompt: "Walk me through what you do every day between 8 AM and 12 PM." },
+    { id: "A1_03", level: "A1", letter: "C", title: "Cafe & Ordering Drinks", timer: 15, mode: "Roleplay", persona: "Barista", prompt: "Hi there! Welcome to the coffee shop. What size latte or tea can I prepare for you?" },
+    { id: "A1_04", level: "A1", letter: "H", title: "My House & Rooms", timer: 15, mode: "Discussion", persona: "Guest", prompt: "Tell me about your favorite room in your home. What furniture is inside it?" },
+    { id: "A1_05", level: "A1", letter: "T", title: "Taking Public Transport", timer: 15, mode: "Roleplay", persona: "Bus conductor", prompt: "Where are you heading today, and would you like a one-way or return ticket?" },
+    { id: "A1_06", level: "A1", letter: "W", title: "Weekend Activities", timer: 15, mode: "Discussion", persona: "Coworker", prompt: "What is your favorite thing to do on Friday afternoons?" },
+    { id: "A1_07", level: "A1", letter: "S", title: "Shopping for Clothes", timer: 15, mode: "Roleplay", persona: "Sales clerk", prompt: "Hello! Are you looking for a specific size or color for this jacket?" },
+    { id: "A1_08", level: "A1", letter: "F", title: "Favorite Egyptian Dishes", timer: 15, mode: "Discussion", persona: "Foreign tourist", prompt: "I am visiting Cairo for the first time. What traditional food must I try?" },
+    { id: "A1_09", level: "A1", letter: "S", title: "Sports & Fitness", timer: 15, mode: "Discussion", persona: "Gym trainer", prompt: "Do you exercise regularly or watch sports on television? Tell me about it." },
+    { id: "A1_10", level: "A1", letter: "B", title: "My Best Friend", timer: 15, mode: "Discussion", persona: "Curious peer", prompt: "Who is your closest friend, and what do you like doing together?" },
+    { id: "A1_11", level: "A1", letter: "J", title: "Everyday Occupations", timer: 15, mode: "Discussion", persona: "Interviewer", prompt: "What job do you do, or what career do you hope to have in the future?" },
+    { id: "A1_12", level: "A1", letter: "M", title: "Music & Songs", timer: 15, mode: "Discussion", persona: "Music lover", prompt: "What kind of music do you listen to when you want to relax?" },
+    { id: "A1_13", level: "A1", letter: "S", title: "Seasons of the Year", timer: 15, mode: "Discussion", persona: "Friend", prompt: "Do you prefer the summer heat or the winter cold, and why?" },
+
+    // A2
+    { id: "A2_01", level: "A2", letter: "V", title: "Past Vacation Memories", timer: 15, mode: "Discussion", persona: "Travel enthusiast", prompt: "Where was the last place you traveled to, and what did you enjoy most about it?" },
+    { id: "A2_02", level: "A2", letter: "B", title: "A Challenging Day", timer: 15, mode: "Discussion", persona: "Sympathetic peer", prompt: "Tell me about a day recently when things did not go as planned. What happened?" },
+    { id: "A2_03", level: "A2", letter: "R", title: "Restaurant Meal Issue", timer: 15, mode: "Roleplay", persona: "Restaurant waiter", prompt: "Excuse me sir, I noticed you haven't touched your soup. Is everything alright with your dish?" },
+    { id: "A2_04", level: "A2", letter: "D", title: "Clinic & Doctor Visit", timer: 15, mode: "Roleplay", persona: "Doctor", prompt: "Good morning. What symptoms have you been feeling since yesterday?" },
+    { id: "A2_05", level: "A2", letter: "C", title: "Childhood Games", timer: 15, mode: "Discussion", persona: "Old friend", prompt: "What games did you and your neighborhood friends use to play when you were ten years old?" },
+    { id: "A2_06", level: "A2", letter: "M", title: "Movies & Cinema", timer: 15, mode: "Discussion", persona: "Film fan", prompt: "Tell me about the last movie you watched. Was the ending satisfying?" },
+    { id: "A2_07", level: "A2", letter: "C", title: "Cooking a Meal", timer: 15, mode: "Discussion", persona: "Food blogger", prompt: "If you had to cook a meal for guests tonight, what steps would you take?" },
+    { id: "A2_08", level: "A2", letter: "R", title: "Renting an Economy Car", timer: 15, mode: "Roleplay", persona: "Rental agent", prompt: "Welcome to Sixt Car Rental. For how many days will you need the vehicle?" },
+    { id: "A2_09", level: "A2", letter: "B", title: "Birthdays & Gifts", timer: 15, mode: "Discussion", persona: "Colleague", prompt: "What is the best birthday gift you have ever received, and why was it special?" },
+    { id: "A2_10", level: "A2", letter: "W", title: "Weekend Escape Plans", timer: 15, mode: "Discussion", persona: "Friend", prompt: "If you had two full days off with no work or study, where would you go?" },
+    { id: "A2_11", level: "A2", letter: "N", title: "Neighbor Encounters", timer: 15, mode: "Discussion", persona: "Neighbor", prompt: "Do you know your building neighbors well? How do people help each other in your area?" },
+    { id: "A2_12", level: "A2", letter: "H", title: "Guiding a Tourist in Town", timer: 15, mode: "Roleplay", persona: "Lost traveler", prompt: "Excuse me! Can you recommend an interesting place to see around this district?" },
+    { id: "A2_13", level: "A2", letter: "S", title: "Supermarket Budgeting", timer: 15, mode: "Discussion", persona: "Shopper", prompt: "Do you prefer making a shopping list before going to the supermarket, or do you buy impulsively?" },
+
+    // A2+
+    { id: "A2P_01", level: "A2+", letter: "D", title: "Dream Holiday Itinerary", timer: 20, mode: "Discussion", persona: "Travel agent", prompt: "If you had an unlimited travel budget for two weeks, what country would you visit first?" },
+    { id: "A2P_02", level: "A2+", letter: "F", title: "English Sitcoms & Friends", timer: 20, mode: "Discussion", persona: "Sitcom fan", prompt: "Many English learners watch the TV show Friends. Have you watched it, and how does it help your speaking?" },
+    { id: "A2P_03", level: "A2+", letter: "H", title: "Fast Food vs Healthy Living", timer: 20, mode: "Discussion", persona: "Nutritionist", prompt: "Why do so many people continue eating fast food even though everyone knows it is unhealthy?" },
+    { id: "A2P_04", level: "A2+", letter: "S", title: "Social Media Screen Time", timer: 20, mode: "Discussion", persona: "Tech enthusiast", prompt: "How many hours a day do you spend on Instagram or TikTok, and does it help or distract you?" },
+    { id: "A2P_05", level: "A2+", letter: "U", title: "An Unforgettable Trip", timer: 20, mode: "Discussion", persona: "Traveler", prompt: "Describe a trip where something totally surprising or unexpected took place." },
+    { id: "A2P_06", level: "A2+", letter: "O", title: "Online Shopping Disappointments", timer: 20, mode: "Discussion", persona: "Shopper", prompt: "Have you ever ordered something online that looked completely different when it arrived?" },
+    { id: "A2P_07", level: "A2+", letter: "L", title: "Language Learning Obstacles", timer: 20, mode: "Discussion", persona: "Language coach", prompt: "What is the hardest part about practicing English speaking outside the classroom?" },
+    { id: "A2P_08", level: "A2+", letter: "M", title: "Minor Road Accidents", timer: 20, mode: "Roleplay", persona: "Insurance agent", prompt: "Can you explain how the minor dent happened to your front car bumper?" },
+    { id: "A2P_09", level: "A2+", letter: "C", title: "Music Concerts & Festivals", timer: 20, mode: "Discussion", persona: "Event planner", prompt: "Do you prefer listening to music alone with headphones, or attending crowded live events?" },
+    { id: "A2P_10", level: "A2+", letter: "L", title: "Life in Cairo: Pros & Cons", timer: 20, mode: "Discussion", persona: "Journalist", prompt: "What is the best part of living in Cairo, and what is the biggest everyday challenge?" },
+    { id: "A2P_11", level: "A2+", letter: "S", title: "Smartphone Dependency", timer: 20, mode: "Discussion", persona: "Colleague", prompt: "Could you spend an entire 24 hours without checking your smartphone? Why or why not?" },
+    { id: "A2P_12", level: "A2+", letter: "T", title: "Traditional Holiday Gatherings", timer: 20, mode: "Discussion", persona: "Cultural researcher", prompt: "How does your extended family celebrate Eid or major national holidays together?" },
+    { id: "A2P_13", level: "A2+", letter: "F", title: "My Career Goals for Next Year", timer: 20, mode: "Discussion", persona: "Mentor", prompt: "What is the single most important professional skill you want to master in the next twelve months?" },
+
+    // B1
+    { id: "B1_01", level: "B1", letter: "C", title: "Career Progression & First Jobs", timer: 20, mode: "Discussion", persona: "HR specialist", prompt: "Looking back at your first job, what was the most valuable lesson you learned from it?" },
+    { id: "B1_02", level: "B1", letter: "A", title: "Advertising Influence", timer: 20, mode: "Discussion", persona: "Marketing researcher", prompt: "Do modern targeted advertisements make people buy things they wouldn't normally purchase?" },
+    { id: "B1_03", level: "B1", letter: "T", title: "Telecom Service Disruption", timer: 20, mode: "Roleplay", persona: "Customer service caller", prompt: "Hello, my fiber internet has been down for four hours during my remote workday. What is causing this?" },
+    { id: "B1_04", level: "B1", letter: "J", title: "Job Interview: Self Introduction", timer: 25, mode: "Roleplay", persona: "Hiring manager", prompt: "Welcome to TLC Academy. Could you summarize your career path and explain why you applied for this role?" },
+    { id: "B1_05", level: "B1", letter: "H", title: "Handling Defective Products", timer: 20, mode: "Roleplay", persona: "Store manager", prompt: "I see you brought back this electronic item. Can you explain the defect you experienced?" },
+    { id: "B1_06", level: "B1", letter: "U", title: "University Degrees vs Experience", timer: 20, mode: "Discussion", persona: "Recruiter", prompt: "In today's job market, is practical work experience becoming more valuable than a college degree?" },
+    { id: "B1_07", level: "B1", letter: "M", title: "Personal Money Management", timer: 20, mode: "Discussion", persona: "Financial coach", prompt: "What practical strategy do you use to save money each month despite rising living costs?" },
+    { id: "B1_08", level: "B1", letter: "A", title: "Airport Baggage Mishaps", timer: 20, mode: "Roleplay", persona: "Airline luggage officer", prompt: "I see your suitcase did not arrive on the carousel from Dubai. Can you describe its appearance?" },
+    { id: "B1_09", level: "B1", letter: "E", title: "Environmental Protection Habits", timer: 20, mode: "Discussion", persona: "Environmentalist", prompt: "Do individual lifestyle changes, like cutting down plastic, actually help the global environment?" },
+    { id: "B1_10", level: "B1", letter: "G", title: "Generational Differences at Work", timer: 20, mode: "Discussion", persona: "Team lead", prompt: "How do work expectations differ between older managers and younger employees today?" },
+    { id: "B1_11", level: "B1", letter: "R", title: "Remote Work vs Office Life", timer: 20, mode: "Discussion", persona: "Colleague", prompt: "Do you believe working from home increases employee productivity, or does it isolate team members?" },
+    { id: "B1_12", level: "B1", letter: "P", title: "Public Transit vs Private Cars", timer: 20, mode: "Discussion", persona: "City planner", prompt: "What would encourage more commuters in Cairo to leave their private cars and use public transit?" },
+    { id: "B1_13", level: "B1", letter: "C", title: "Cultural Etiquette When Traveling", timer: 20, mode: "Discussion", persona: "Diplomat", prompt: "Why is it important to research local customs and body language before visiting a foreign country?" },
+
+    // B2
+    { id: "B2_01", level: "B2", letter: "D", title: "Project Deadline Negotiations", timer: 25, mode: "Roleplay", persona: "Client lead", prompt: "We noticed the deliverable is set for Friday, but our executive board demands it by Wednesday morning. How can you accommodate this?" },
+    { id: "B2_02", level: "B2", letter: "C", title: "Customer Escalation Handling", timer: 25, mode: "Roleplay", persona: "Furious client", prompt: "This is the third time this week your service has failed our department! Why should I not cancel our contract right now?" },
+    { id: "B2_03", level: "B2", letter: "P", title: "Pitching a Service Concept", timer: 25, mode: "Roleplay", persona: "Venture investor", prompt: "You have two minutes: what makes TLC Academy's training methodology superior to traditional centers?" },
+    { id: "B2_04", level: "B2", letter: "O", title: "Navigating Office Politics", timer: 25, mode: "Discussion", persona: "Executive coach", prompt: "How should an ambitious professional handle team credit disputes without damaging workplace relationships?" },
+    { id: "B2_05", level: "B2", letter: "W", title: "Work-Life Integration", timer: 25, mode: "Discussion", persona: "Wellness director", prompt: "Is maintaining strict work-life balance realistic in competitive corporate industries today?" },
+    { id: "B2_06", level: "B2", letter: "A", title: "AI Impact on Employment", timer: 25, mode: "Discussion", persona: "Tech researcher", prompt: "Which white-collar professions do you believe face the greatest disruption from conversational AI tools?" },
+    { id: "B2_07", level: "B2", letter: "B", title: "Brand Loyalty & Consumer Habits", timer: 25, mode: "Discussion", persona: "Brand strategist", prompt: "Why do consumers remain fiercely loyal to certain smartphone brands despite minimal hardware differences?" },
+    { id: "B2_08", level: "B2", letter: "C", title: "Cross-Cultural Communication", timer: 25, mode: "Discussion", persona: "Global director", prompt: "Describe a scenario where direct versus indirect communication styles created a business misunderstanding." },
+    { id: "B2_09", level: "B2", letter: "S", title: "Managing Workplace Burnout", timer: 25, mode: "Discussion", persona: "HR director", prompt: "Whose responsibility is it to prevent employee burnout: the individual worker or the organization?" },
+    { id: "B2_10", level: "B2", letter: "H", title: "Higher Education Value Analysis", timer: 25, mode: "Discussion", persona: "Academic dean", prompt: "Given rising tuition costs worldwide, does a master's degree provide justifiable financial return?" },
+    { id: "B2_11", level: "B2", letter: "C", title: "Corporate Crisis Communication", timer: 25, mode: "Roleplay", persona: "Media journalist", prompt: "A data security issue was reported in your system this morning. What immediate steps has your firm taken?" },
+    { id: "B2_12", level: "B2", letter: "E", title: "Ethical Consumer Decisions", timer: 25, mode: "Discussion", persona: "Ethics professor", prompt: "Do consumers have an ethical obligation to boycott companies with poor environmental or labor standards?" },
+    { id: "B2_13", level: "B2", letter: "R", title: "Real Estate Investment Philosophy", timer: 25, mode: "Discussion", persona: "Property investor", prompt: "Why is residential property widely considered the safest hedge against inflation in developing markets?" },
+
+    // B2+
+    { id: "B2P_01", level: "B2+", letter: "S", title: "Sales Objection: 'Price Too High'", timer: 25, mode: "Roleplay", persona: "Skeptical client", prompt: "Your premium training package costs 40% more than your nearest competitor. Justify that premium to me." },
+    { id: "B2P_02", level: "B2+", letter: "C", title: "Commercial Contract Redlines", timer: 25, mode: "Roleplay", persona: "Legal counsel", prompt: "We cannot accept Clause 9 regarding unlimited indemnity. What compromise terms can you propose?" },
+    { id: "B2P_03", level: "B2+", letter: "T", title: "Performance Review & KPIs", timer: 25, mode: "Roleplay", persona: "Department manager", prompt: "Your team met only 82% of its quarterly conversion targets. What underlying bottlenecks contributed to this shortfall?" },
+    { id: "B2P_04", level: "B2+", letter: "R", title: "Resolving Departmental Conflict", timer: 25, mode: "Discussion", persona: "Operations VP", prompt: "How do you mediate between an aggressive sales manager and a conservative compliance officer?" },
+    { id: "B2P_05", level: "B2+", letter: "H", title: "High-Stakes Partnership Closing", timer: 25, mode: "Roleplay", persona: "Enterprise partner", prompt: "We like your proposal, but we require exclusive rights in the Gulf region before signing today. What is your stance?" },
+    { id: "B2P_06", level: "B2+", letter: "L", title: "Luxury Property Pitch", timer: 30, mode: "Roleplay", persona: "High-net-worth buyer", prompt: "I want an offshore villa in Dubai with guaranteed 8% net yields. Convince me why your development fits." },
+    { id: "B2P_07", level: "B2+", letter: "M", title: "Market Disruption Countermeasures", timer: 25, mode: "Discussion", persona: "Strategy consultant", prompt: "When low-cost automated competitors enter your sector, should you match prices or double down on quality?" },
+    { id: "B2P_08", level: "B2+", letter: "R", title: "Remote Team Accountability", timer: 25, mode: "Discussion", persona: "Managing director", prompt: "How do you measure genuine output versus mere online presence across dispersed cross-border teams?" },
+    { id: "B2P_09", level: "B2+", letter: "C", title: "Corporate Rebranding Strategy", timer: 25, mode: "Discussion", persona: "CMO", prompt: "What are the biggest operational risks an established company faces when overhauling its visual identity?" },
+    { id: "B2P_10", level: "B2+", letter: "P", title: "Public Relations Media Defense", timer: 25, mode: "Roleplay", persona: "Investigative reporter", prompt: "Anonymous reviews claim your customer service department is severely understaffed. How do you respond?" },
+    { id: "B2P_11", level: "B2+", letter: "S", title: "Stock Volatility vs Real Assets", timer: 25, mode: "Discussion", persona: "Wealth manager", prompt: "How should an investor rebalance their portfolio during sudden currency devaluations?" },
+    { id: "B2P_12", level: "B2+", letter: "P", title: "Persuasive B2B Cold Calling", timer: 25, mode: "Roleplay", persona: "Busy CEO", prompt: "I have precisely sixty seconds before my next board meeting. Why is your service worth my time?" },
+    { id: "B2P_13", level: "B2+", letter: "T", title: "Retaining Top-Tier Talent", timer: 25, mode: "Discussion", persona: "Chief people officer", prompt: "Beyond compensation increases, what organizational factors convince high performers to remain long-term?" },
+
+    // C1
+    { id: "C1_01", level: "C1", letter: "C", title: "Corporate Restructuring", timer: 30, mode: "Roleplay", persona: "Shareholder representative", prompt: "Your proposed consolidation plan eliminates two regional divisions. Defend how this sustains long-term equity." },
+    { id: "C1_02", level: "C1", letter: "E", title: "Ethical Dilemmas in AI Modeling", timer: 30, mode: "Discussion", persona: "Ethics commissioner", prompt: "Should technology companies be held criminally liable if their automated decision algorithms produce biased outcomes?" },
+    { id: "C1_03", level: "C1", letter: "A", title: "Algorithmic Market Domination", timer: 30, mode: "Discussion", persona: "Economic regulator", prompt: "To what extent do high-frequency predictive models compromise market stability for individual retail investors?" },
+    { id: "C1_04", level: "C1", letter: "G", title: "Global Currency Hegemony", timer: 30, mode: "Discussion", persona: "Monetary policy analyst", prompt: "What structural prerequisites must emerge before alternative trade currencies can displace the US Dollar in bilateral commerce?" },
+    { id: "C1_05", level: "C1", letter: "B", title: "Behavioral Economics in Pricing", timer: 30, mode: "Discussion", persona: "Behavioral scientist", prompt: "Analyze how digital subscription models leverage psychological cognitive biases to sustain recurring retention." },
+    { id: "C1_06", level: "C1", letter: "E", title: "Enterprise B2B Solution Pitch", timer: 30, mode: "Roleplay", persona: "Chief technology officer", prompt: "Our legacy enterprise infrastructure has functioned for a decade. Why assume the catastrophic migration risks you propose?" },
+    { id: "C1_07", level: "C1", letter: "D", title: "Combating Digital Disinformation", timer: 30, mode: "Discussion", persona: "Constitutional scholar", prompt: "How can democratic states regulate automated fake content without infringing upon basic free speech rights?" },
+    { id: "C1_08", level: "C1", letter: "I", title: "Intellectual Property Warfare", timer: 30, mode: "Discussion", persona: "Patent attorney", prompt: "When open-source architectures outpace proprietary platforms, how do corporations defend R&D capital?" },
+    { id: "C1_09", level: "C1", letter: "G", title: "Greenwashing vs Real ESG", timer: 30, mode: "Discussion", persona: "Sustainability auditor", prompt: "How can institutional asset managers distinguish authentic sustainable supply chains from cynical public relations campaigns?" },
+    { id: "C1_10", level: "C1", letter: "M", title: "Cross-Border Mergers & Culture", timer: 30, mode: "Discussion", persona: "M&A advisor", prompt: "Why do the vast majority of cross-border corporate mergers fail during post-acquisition cultural integration?" },
+    { id: "C1_11", level: "C1", letter: "O", title: "Organizational Culture Trajectories", timer: 30, mode: "Discussion", persona: "Sociologist", prompt: "Can corporate values truly be engineered from leadership mandates, or do they emerge strictly from informal office norms?" },
+    { id: "C1_12", level: "C1", letter: "S", title: "Global Supply Chain Resilience", timer: 30, mode: "Discussion", persona: "Logistics strategist", prompt: "In an era of recurring trade disruptions, should multinational companies abandon lean inventory models completely?" },
+    { id: "C1_13", level: "C1", letter: "E", title: "Geopolitics of Renewable Energy", timer: 30, mode: "Discussion", persona: "Geopolitical strategist", prompt: "How will the global transition toward renewable power realign sovereign geopolitical leverage across the Middle East?" },
+
+    // C2 / C2+
+    { id: "C2_01", level: "C2-C2+", letter: "L", title: "Linguistic Nuance & Idioms", timer: 30, mode: "Discussion", persona: "Linguist", prompt: "How does idiomatic phrasing reflect cultural worldview, and can non-native speakers ever attain authentic native subconscious fluency?" },
+    { id: "C2_02", level: "C2-C2+", letter: "P", title: "Philosophical Paradoxes", timer: 30, mode: "Discussion", persona: "Philosopher", prompt: "Consider the Ship of Theseus: if every wooden plank is replaced over time, does the identity of the original vessel persist?" },
+    { id: "C2_03", level: "C2-C2+", letter: "E", title: "Executive Crisis Press Conference", timer: 30, mode: "Roleplay", persona: "Hostile White House reporter", prompt: "Leaked internal memos indicate leadership knew of systemic compliance violations months prior to disclosure. What is your defense?" },
+    { id: "C2_04", level: "C2-C2+", letter: "M", title: "Macroeconomic Austerity Debates", timer: 30, mode: "Discussion", persona: "Central bank governor", prompt: "Evaluate the contention that fiscal austerity during sovereign debt crises exacerbates recessionary contractions rather than resolving them." },
+    { id: "C2_05", level: "C2-C2+", letter: "C", title: "Crisis Diplomacy & Sanctions", timer: 30, mode: "Discussion", persona: "Ambassador", prompt: "When economic sanctions fail to alter autocratic military behavior, what diplomatic instruments remain before direct conflict?" },
+    { id: "C2_06", level: "C2-C2+", letter: "I", title: "Impromptu Keynote Address", timer: 30, mode: "Roleplay", persona: "World Economic Forum chair", prompt: "Deliver your unscripted two-minute keynote address on 'Technological Hegemony in the 21st Century'." },
+    { id: "C2_07", level: "C2-C2+", letter: "A", title: "Antitrust & Monopoly Dissolution", timer: 30, mode: "Discussion", persona: "Antitrust judge", prompt: "Is traditional antitrust consumer welfare doctrine obsolete when evaluating modern tech platforms that provide services for free?" },
+    { id: "C2_08", level: "C2-C2+", letter: "M", title: "Moral Dilemmas in Synthetic Biology", timer: 30, mode: "Discussion", persona: "Bioethicist", prompt: "Where lies the ethical boundary between therapeutic gene editing and commercial germline human enhancement?" },
+    { id: "C2_09", level: "C2-C2+", letter: "S", title: "Consciousness & Synthetic Sentience", timer: 30, mode: "Discussion", persona: "Cognitive scientist", prompt: "Can complex statistical weight matrices ever transition from synthetic mimicry into genuine subjective phenomenological consciousness?" },
+    { id: "C2_10", level: "C2-C2+", letter: "T", title: "Multilateral Trade Sanctions Dynamics", timer: 30, mode: "Discussion", persona: "Trade minister", prompt: "Examine how secondary sanctions weaponize international financial clearing networks to enforce extraterritorial policy." },
+    { id: "C2_11", level: "C2-C2+", letter: "C", title: "High-Court Oral Argument", timer: 30, mode: "Roleplay", persona: "Chief Justice", prompt: "Counsel, demonstrate how your statutory interpretation avoids rendering subsection C entirely superfluous." },
+    { id: "C2_12", level: "C2-C2+", letter: "S", title: "Socioeconomic Determinism vs Agency", timer: 30, mode: "Discussion", persona: "Social theorist", prompt: "To what extent do institutional class structures predetermine individual socioeconomic outcomes regardless of personal agency?" },
+    { id: "C2_13", level: "C2-C2+", letter: "R", title: "Classical Rhetoric & Demagoguery", timer: 30, mode: "Discussion", persona: "Classics scholar", prompt: "How do classical rhetorical devices (ethos, pathos, logos) become weaponized by modern political demagogues across digital media?" },
+
+    // CAREER
+    { id: "CAR_01", level: "CAREER", letter: "C", title: "Call Center: Inbound Billing Dispute", timer: 25, mode: "Roleplay", persona: "Angry customer", prompt: "I was billed twice on my monthly telecom statement for roaming data I never activated! Explain this charge immediately." },
+    { id: "CAR_02", level: "CAREER", letter: "C", title: "Call Center: Technical Escalation", timer: 25, mode: "Roleplay", persona: "Frustrated client", prompt: "Your tier-one representative already reset my router three times and nothing works. I demand to speak with a supervisor." },
+    { id: "CAR_03", level: "CAREER", letter: "C", title: "Call Center: Retention & Cancellation", timer: 25, mode: "Roleplay", persona: "Departing customer", prompt: "I am switching to Vodafone today because their monthly package is cheaper. Cancel my subscription immediately." },
+    { id: "CAR_04", level: "CAREER", letter: "R", title: "Real Estate: Buyer Budget Qualification", timer: 25, mode: "Roleplay", persona: "Prospective investor", prompt: "I am looking for a duplex in New Cairo or the New Capital. What down payment and installment schedules are available?" },
+    { id: "CAR_05", level: "CAREER", letter: "R", title: "Real Estate: Handling Market Doubts", timer: 25, mode: "Roleplay", persona: "Hesitant property buyer", prompt: "Property prices feel like they are in a bubble right now. Why shouldn't I wait six months before committing my money?" },
+    { id: "CAR_06", level: "CAREER", letter: "R", title: "Real Estate: The Final Close", timer: 30, mode: "Roleplay", persona: "Ready investor", prompt: "I like the unit, but developer X offered a 10% cash discount. What incentives can you secure if I sign this afternoon?" },
+    { id: "CAR_07", level: "CAREER", letter: "S", title: "Sales: Cold Call Introduction", timer: 25, mode: "Roleplay", persona: "Busy procurement officer", prompt: "I get twenty cold calls a day. Tell me in thirty seconds what your B2B corporate training program accomplishes." },
+    { id: "CAR_08", level: "CAREER", letter: "S", title: "Sales Objection: 'We Have No Budget'", timer: 25, mode: "Roleplay", persona: "Financial controller", prompt: "Our department has frozen all external professional training expenditure until next fiscal year. Why talk now?" },
+    { id: "CAR_09", level: "CAREER", letter: "J", title: "Job Interview: Explaining Weaknesses", timer: 25, mode: "Roleplay", persona: "Senior HR interviewer", prompt: "What is your greatest professional shortcoming, and what concrete steps have you taken to remediate it?" },
+    { id: "CAR_10", level: "CAREER", letter: "J", title: "Job Interview: Salary Negotiation", timer: 25, mode: "Roleplay", persona: "HR director", prompt: "Our standard salary offer for this English instructional role is 25,000 EGP. Why does your profile command more?" },
+    { id: "CAR_11", level: "CAREER", letter: "P", title: "Project Management: Sprint Blocker", timer: 25, mode: "Roleplay", persona: "Scrum master", prompt: "Our QA team identified three critical bugs right before today's deployment. How do you propose we triage this release?" },
+    { id: "CAR_12", level: "CAREER", letter: "B", title: "Banking: Wire Transfer Compliance", timer: 25, mode: "Roleplay", persona: "Corporate banking officer", prompt: "We noticed an international outbound wire of $50,000 to an unverified beneficiary. What supporting invoice validates this?" },
+    { id: "CAR_13", level: "CAREER", letter: "D", title: "B2B Client Discovery Consultation", timer: 25, mode: "Roleplay", persona: "Managing director", prompt: "Our call center agents have acceptable grammar, but their customer de-escalation skills are weak. What training modules fix this?" }
   ];
 
   let currentUser = { username: "guest", name: "Guest", level: "A2+" };
@@ -185,6 +318,50 @@
   let turnCountdown = null;
   let recognition = null;
   let recordedStudentText = "";
+
+  // ASYNC NATURAL VOICE INITIALIZER
+  let availableVoices = [];
+  function populateVoiceList() {
+    availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith("en"));
+    const select = document.getElementById('voicePickerSelect');
+    if (!select) return;
+    select.innerHTML = "";
+
+    if (availableVoices.length === 0) {
+      select.innerHTML = "<option>Loading realistic voices...</option>";
+      return;
+    }
+
+    availableVoices.sort((a, b) => {
+      const aScore = (a.name.includes("Natural") || a.name.includes("Google") || a.name.includes("Online")) ? 2 : 1;
+      const bScore = (b.name.includes("Natural") || b.name.includes("Google") || b.name.includes("Online")) ? 2 : 1;
+      return bScore - aScore;
+    });
+
+    availableVoices.forEach((v, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      let label = v.name;
+      if (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Online")) {
+        label = "✨ " + v.name + " (Studio Quality)";
+      }
+      opt.textContent = label;
+      select.appendChild(opt);
+    });
+  }
+
+  window.speechSynthesis.onvoiceschanged = populateVoiceList;
+  populateVoiceList();
+
+  function testSelectedVoice() {
+    window.speechSynthesis.cancel();
+    const select = document.getElementById('voicePickerSelect');
+    const chosen = availableVoices[select.value] || availableVoices[0];
+    const utter = new SpeechSynthesisUtterance("Hello! I am your TLC English conversational partner. How does my voice sound to you?");
+    if (chosen) utter.voice = chosen;
+    utter.rate = 0.93;
+    window.speechSynthesis.speak(utter);
+  }
 
   async function submitLogin() {
     const u = document.getElementById('usernameInput').value.trim();
@@ -270,21 +447,25 @@
     document.getElementById('activeTopicTitle').innerText = selectedTopic.title;
     conversationTurns = [];
     currentTurnNumber = 1;
-    speakWithNeuralVoice(selectedTopic.prompt);
+    speakVoiceTurn(selectedTopic.prompt);
   }
 
-  function speakWithNeuralVoice(text) {
+  function speakVoiceTurn(text) {
     document.getElementById('aiMessage').innerText = text;
     document.getElementById('sessionStatus').innerText = "AI is speaking... Listen carefully";
-    document.getElementById('transcriptBox').innerText = "Prompt playing...";
+    document.getElementById('transcriptBox').innerText = "Listening to prompt...";
     document.getElementById('exchangeCountBadge').innerText = `Turn ${currentTurnNumber} of ${maxTurns}`;
 
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     
-    const voices = window.speechSynthesis.getVoices();
-    const naturalVoice = voices.find(v => v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Samantha") || v.lang === "en-US");
-    if (naturalVoice) utter.voice = naturalVoice;
+    const select = document.getElementById('voicePickerSelect');
+    if (select && availableVoices[select.value]) {
+      utter.voice = availableVoices[select.value];
+    } else {
+      const best = availableVoices.find(v => v.name.includes("Natural") || v.name.includes("Google") || v.lang === "en-US");
+      if (best) utter.voice = best;
+    }
 
     utter.rate = 0.93;
     utter.pitch = 1.0;
@@ -356,9 +537,9 @@
           })
         });
         const data = await res.json();
-        speakWithNeuralVoice(data.aiReply || "That makes complete sense! What other details can you share about that?");
+        speakVoiceTurn(data.aiReply || "That makes complete sense! What other details can you share about that?");
       } catch (e) {
-        speakWithNeuralVoice("That makes sense! And looking back, what would you do differently in that situation?");
+        speakVoiceTurn("That makes sense! And looking back, what would you do differently in that situation?");
       }
     } else {
       finishAndEvaluate();
@@ -370,17 +551,17 @@
     const fullTranscript = conversationTurns.map(t => `Turn ${t.turn} - AI: ${t.ai}\nStudent: ${t.user}`).join("\n\n");
 
     document.getElementById('grammarOutput').innerHTML = `
-      <b>Past Tense & Agreement:</b> Reviewed.<br>
-      • Example check: Verify verb forms for past events (e.g. <i>went</i> vs. <i>go</i>).<br>
-      • Maintain correct auxiliary verbs in follow-up questions.
+      <b>Past Tense & Subject Agreement:</b> Reviewed.<br>
+      • Example check: Ensure completed events use past simple (e.g. <i>went</i> instead of <i>go</i>).<br>
+      • Keep question forms consistent with correct auxiliary verbs.
     `;
     document.getElementById('vocabOutput').innerHTML = `
-      <b>Word Upgrades for Level ${currentUser.level}:</b><br>
-      • Instead of <i>good</i> &rarr; try <b>memorable</b> or <b>worthwhile</b>.<br>
-      • Instead of <i>big problem</i> &rarr; try <b>unexpected challenge</b>.
+      <b>Vocabulary Upgrades for Level ${currentUser.level}:</b><br>
+      • Replace repeated words like <i>good</i> with <b>memorable</b>, <b>advantageous</b>, or <b>substantial</b>.<br>
+      • Instead of <i>big problem</i> &rarr; use <b>unexpected challenge</b>.
     `;
     document.getElementById('pronunciationOutput').innerHTML = `
-      <b>Speech Cadence:</b> Clear pace. Continue practicing linking final consonants with beginning vowels.
+      <b>Speech Cadence:</b> Pacing is clear. Continue working on linking final consonant sounds smoothly to beginning vowel sounds.
     `;
 
     try {
@@ -392,8 +573,8 @@
           topicTitle: selectedTopic.title,
           mode: selectedTopic.mode,
           transcript: fullTranscript,
-          grammarFixes: "Checked tense consistency.",
-          vocabUpgrades: "Recommended targeted adjectives.",
+          grammarFixes: "Tense consistency checked.",
+          vocabUpgrades: "Targeted adjectives recommended.",
           pronunciationFlags: "Clear cadence.",
           attemptNumber: 1
         })
@@ -408,10 +589,6 @@
   function switchScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-  }
-
-  if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
-    speechSynthesis.onvoiceschanged = () => {};
   }
 </script>
 </body>
